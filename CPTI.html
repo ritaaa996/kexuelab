@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CPTI · 你的嗑学人格代码</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f5ede3;
+            font-family: system-ui, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Georgia', serif;
+            padding: 16px 12px 48px;
+            color: #2c241e;
+            font-size: 15px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fffef8;
+            border-radius: 40px 32px 48px 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #eedbc8;
+        }
+        .header {
+            background: #2c231c;
+            padding: 24px 20px 20px;
+            text-align: center;
+            color: #fdefda;
+            border-bottom: 4px solid #e7b27c;
+        }
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #ffefdb;
+        }
+        .subhead {
+            font-size: 0.75rem;
+            margin-top: 6px;
+            opacity: 0.9;
+        }
+        .badge {
+            background: #3e3228;
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 60px;
+            font-size: 0.65rem;
+            margin-top: 8px;
+        }
+        .quiz-section {
+            padding: 16px 14px 16px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        .question {
+            background: #fffaf3;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            border: 1px solid #f0e0cf;
+        }
+        .q-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+        .q-title strong {
+            font-weight: 800;
+            color: #b4662c;
+        }
+        .q-desc {
+            font-weight: normal;
+            font-size: 0.75rem;
+            color: #7a5a3e;
+            margin-left: 4px;
+        }
+        .options-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: flex-start;
+        }
+        .opt-label {
+            flex: 1 0 60px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .opt-label input {
+            display: none;
+        }
+        .opt-btn {
+            background: white;
+            border: 1.5px solid #e6cfb4;
+            border-radius: 60px;
+            padding: 4px 2px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            color: #5a3f28;
+            transition: 0.1s;
+        }
+        .opt-label input:checked + .opt-btn {
+            background: #e4c9aa;
+            border-color: #b57a48;
+            color: #2d1f13;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .opt-btn small {
+            font-size: 0.55rem;
+            display: block;
+            font-weight: normal;
+        }
+        .submit-wrapper {
+            text-align: center;
+            margin: 12px 0 10px;
+        }
+        .submit-btn {
+            background: #2c231c;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            width: 80%;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #16110c;
+            transition: 0.1s;
+        }
+        .submit-btn:active {
+            transform: translateY(2px);
+        }
+        .result-area {
+            margin: 12px 16px 24px;
+            background: #fffcf5;
+            border-radius: 36px;
+            border: 1px solid #efdfcb;
+            padding: 16px 18px;
+        }
+        .radar-container {
+            max-width: 280px;
+            margin: 0 auto 16px;
+        }
+        .perso-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(120deg, #b06d38, #6d4423);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .perso-code {
+            text-align: center;
+            background: #e9d6c0;
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 40px;
+            margin: 0 auto 8px;
+            width: fit-content;
+            font-weight: bold;
+            font-size: 0.8rem;
+            font-family: monospace;
+        }
+        .level-badge {
+            text-align: center;
+            background: #efe0cf;
+            border-radius: 60px;
+            padding: 3px 8px;
+            width: fit-content;
+            margin: 6px auto;
+            font-size: 0.65rem;
+            font-weight: bold;
+        }
+        .conclusion {
+            background: transparent;
+            padding: 8px 4px;
+            margin-top: 6px;
+            line-height: 1.65;
+            font-size: 0.88rem;
+        }
+        .conclusion p {
+            margin-bottom: 10px;
+        }
+        .match-box {
+            background: #f2e7db;
+            border-radius: 24px;
+            padding: 12px 16px;
+            margin: 14px 0 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+        }
+        .match-item {
+            flex: 1;
+            background: #fffaf2;
+            border-radius: 20px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        .match-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #9b5e2c;
+            margin-bottom: 6px;
+        }
+        .match-name {
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: #5a3e28;
+        }
+        .match-desc {
+            font-size: 0.7rem;
+            color: #7a5a3e;
+            margin-top: 4px;
+        }
+        .recommend-block {
+            background: #f2e7db;
+            border-radius: 24px;
+            padding: 10px 14px;
+            margin-top: 14px;
+        }
+        .rec-item {
+            margin-bottom: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            font-size: 0.8rem;
+        }
+        .rec-label {
+            font-weight: 700;
+            color: #9b5e2c;
+            width: 90px;
+            flex-shrink: 0;
+        }
+        .rec-content {
+            font-weight: 500;
+            flex: 1;
+        }
+        .reset-btn {
+            background: none;
+            border: 1px solid #c9a16e;
+            padding: 7px;
+            border-radius: 60px;
+            width: 100%;
+            margin-top: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .disclaimer {
+            text-align: center;
+            font-size: 0.65rem;
+            color: #aa8866;
+            border-top: 1px solid #eedbc8;
+            padding: 12px 16px 8px;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.65rem;
+            color: #bc9168;
+            padding: 4px 0 12px;
+        }
+        @media (max-width: 600px) {
+            .options-group {
+                flex-direction: column;
+            }
+            .opt-label {
+                flex: auto;
+            }
+            .match-box {
+                flex-direction: column;
+            }
+            .rec-item {
+                flex-direction: column;
+            }
+            .rec-label {
+                width: auto;
+                margin-bottom: 2px;
+            }
+            .conclusion {
+                font-size: 0.86rem;
+                padding: 6px 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>CPTI</h1>
+        <div class="subhead">制表：天与晴 · 测试制作：任白</div>
+        <div class="badge">64种CP风味 · 21种细分人格</div>
+    </div>
+    <div class="quiz-section" id="questionsArea"></div>
+    <div id="resultArea"></div>
+    <div class="disclaimer">
+        本测试在 D老师 指导下制作，纯属图一乐，请勿深究。祝大家都能找到自己的嗑点，精进嗑学！<br>
+        （所有数据仅本地计算，不上传任何内容）
+    </div>
+    <footer>选项“夯”=完全取向狙击，“拉完了”=完全不行</footer>
+</div>
+
+<script>
+    // ---------- 64个题目（完整版）----------
+    const QUESTION_DATA = [
+        { main: "圣人私心", desc: "以慈悲为皮，私心为骨，渡人亦渡己" },
+        { main: "烂人真心", desc: "浑身劣迹，但为你长出软肋" },
+        { main: "兰因絮果", desc: "相遇即顶峰，分开是宿命，花落不同枝" },
+        { main: "宛宛类卿", desc: "他吻我的时候，眼里从来不是我" },
+        { main: "一见钟情", desc: "目光相撞的瞬间，余生早已定局" },
+        { main: "枯木逢春", desc: "心早已冻成死灰，你路过便生出繁花" },
+        { main: "镜花水月", desc: "眼前满目皆是美好，伸手只剩一场空" },
+        { main: "日久生情", desc: "平淡烟火日常，藏着最久的情深" },
+        { main: "挚友知己", desc: "这世上，只有你最懂我" },
+        { main: "恨海情天", desc: "爱到蚀骨，痛也不肯放手" },
+        { main: "破镜重圆", desc: "绕了一圈，还是你" },
+        { main: "青梅竹马", desc: "不是一时心动，是从小认定" },
+        { main: "老夫老妻", desc: "初见惊鸿一瞥，经年是细水长流" },
+        { main: "先婚后爱", desc: "以婚姻为序，以深爱为终" },
+        { main: "欢喜冤家", desc: "世人皆道我们不合，唯有岁月知我们情深" },
+        { main: "双向奔赴", desc: "我踏月而来，你乘风相迎" },
+        { main: "爱而不得", desc: "隔着人海，也隔着余生" },
+        { main: "破镜难圆", desc: "别经年，山河依旧；你我再无归途" },
+        { main: "追妻/夫火葬场", desc: "把偏爱作消耗，最后只剩余生讨好" },
+        { main: "日久生情", desc: "时间不说话，却悄悄种下喜欢" },
+        { main: "师徒师生", desc: "清风授道，暗许芳心；咫尺之间，天涯之隔" },
+        { main: "君臣", desc: "君在上臣在下，情在心底不敢相纳" },
+        { main: "主仆", desc: "俯首听命，暗自倾心" },
+        { main: "骨科/伪骨科", desc: "世俗拦得住名分，拦不住心底执念" },
+        { main: "年上", desc: "成熟是对外的体面，温柔是对你的专属" },
+        { main: "年下", desc: "少年意气风发，爱意明目张胆" },
+        { main: "养成", desc: "从年少初见，到余生相守" },
+        { main: "病娇", desc: "爱意偏执入骨，满心非你不可" },
+        { main: "人外", desc: "我非人间客，却甘愿为你落入凡尘" },
+        { main: "宿敌", desc: "以厮杀为名，以深情为根" },
+        { main: "疯批", desc: "世人皆道我疯癫，唯有深情予你一人" },
+        { main: "强制爱", desc: "明知你不愿，仍想把你锁进余生里" },
+        { main: "隔世重逢", desc: "跨过岁月轮回，只为再遇见你" },
+        { main: "爱而不得", desc: "满心皆是欢喜，却无缘相守余生" },
+        { main: "禁忌之恋", desc: "来路皆是禁忌，偏爱却无法克制" },
+        { main: "旧情复燃", desc: "断开的缘分，终究绕回彼此身旁" },
+        { main: "哨向", desc: "精神同频相依，灵魂只为你臣服" },
+        { main: "ABO", desc: "宿命本能牵引，此生只为你沉沦" },
+        { main: "天降", desc: "猝不及防遇见，刚好填满余生" },
+        { main: "朱砂痣", desc: "惊艳过岁月，余生再无人替代" },
+        { main: "末世双强", desc: "乱世并肩，生死同归" },
+        { main: "假戏真做", desc: "借一场虚假名分，圆一世真心相守" },
+        { main: "地下恋情", desc: "世俗不许明目张胆，只好偷偷岁岁倾心" },
+        { main: "前世今生", desc: "浮生轮回千万载，我只寻你眉眼归来" },
+        { main: "明月高悬", desc: "明月不染凡尘，而你落入我红尘" },
+        { main: "黑道纯情", desc: "一身匪气，满心纯情" },
+        { main: "双向救赎", desc: "互为光亮，彼此救赎" },
+        { main: "限定热恋", desc: "只许当下轰轰烈烈，不问往后岁岁年年" },
+        { main: "临时恋人", desc: "逢场暂住，情却入怀" },
+        { main: "单向救赎", desc: "我欠你的，这辈子还不完" },
+        { main: "双向克制", desc: "我忍住了找你，却没忍住想你" },
+        { main: "极致拉扯", desc: "第一百次分手，第一百零一次和好" },
+        { main: "纯白初恋", desc: "你是我的第一个，也是唯一一个" },
+        { main: "疯批美人", desc: "我的病，只有你是解药" },
+        { main: "温柔腹黑", desc: "我对你的好，都是预谋已久" },
+        { main: "清冷禁欲", desc: "你是我的劫，也是我的解" },
+        { main: "职场", desc: "这世上，只有你最懂我（朝朝暮暮版）" },
+        { main: "赛场", desc: "场上是对手，心底是偏爱" },
+        { main: "权谋", desc: "步步算人心，唯独算不过你" },
+        { main: "互攻", desc: "互相较劲，也互相深陷" },
+        { main: "人间救赎", desc: "你是我的光，世界再暗我还有你" },
+        { main: "孤岛相依", desc: "就算世界毁灭，我还有你" },
+        { main: "乱世情缘", desc: "乱世之中，我只想护你周全" },
+        { main: "例外偏爱", desc: "你是我的例外，也是我的偏爱" }
+    ];
+    const QUESTIONS = QUESTION_DATA.map((q, idx) => ({
+        id: idx,
+        text: `<strong>${q.main}</strong> <span class="q-desc">· ${q.desc}</span>`
+    }));
+
+    const OPTIONS = [
+        { label: "夯", value: 5, tip: "完全取向狙击" },
+        { label: "人上人", value: 4, tip: "仙品" },
+        { label: "顶级", value: 3, tip: "舒适区" },
+        { label: "NPC", value: 1, tip: "无感" },
+        { label: "拉完了", value: 0, tip: "不行" }
+    ];
+
+    function computeDimensions(scores) {
+        let dimScores = [0,0,0,0,0,0];
+        let dimCounts = [0,0,0,0,0,0];
+        const getDim = (mainStr) => {
+            if(/恨海|破镜难圆|爱而不得|追妻|火葬场|烂人真心/.test(mainStr)) return 0;
+            if(/日久生情|青梅竹马|老夫老妻|先婚后爱|欢喜冤家|双向奔赴|纯白初恋|挚友知己|圣人私心|兰因絮果/.test(mainStr)) return 1;
+            if(/禁忌|骨科|伪骨科|师徒|君臣|主仆/.test(mainStr)) return 2;
+            if(/隔世重逢|哨向|ABO|天降|朱砂痣|前世今生|旧情复燃/.test(mainStr)) return 3;
+            if(/病娇|疯批|强制爱|养成/.test(mainStr)) return 4;
+            if(/宿敌|赛场|权谋|互攻/.test(mainStr)) return 5;
+            return 1;
+        };
+        for(let i=0; i<QUESTIONS.length; i++) {
+            let mainRaw = QUESTION_DATA[i].main;
+            let dim = getDim(mainRaw);
+            dimScores[dim] += scores[i];
+            dimCounts[dim]++;
+        }
+        let norm = dimScores.map((s,idx) => dimCounts[idx] ? (s / dimCounts[idx]) : 0);
+        return norm;
+    }
+
+    function detectOmnivore(dimScores) {
+        let avg = dimScores.reduce((a,b)=>a+b,0)/6;
+        let variance = dimScores.map(d => Math.pow(d-avg,2)).reduce((a,b)=>a+b,0)/6;
+        return { isPureOmni: (variance < 0.3 && avg > 3.8) };
+    }
+
+    const PERSONA_BASES = [
+        { name: "【虐恋·恨海】渡厄苦修士", codePre:"dao wo (刀我)", dimIdx:0, short:"虐恋型",
+          desc: "玻璃渣里找糖，越痛越真，恨海里泡大的弄潮儿。",
+          writer: "张爱玲", classicBook: "《红玫瑰与白玫瑰》《半生缘》",
+          novelRec: "《洛希极限》（废文）《春光浪费》（废文）《白日事故》" },
+        { name: "【纯爱·治愈】人间光合作用体", codePre:"tian yun (甜晕)", dimIdx:1, short:"纯爱型",
+          desc: "双向奔赴战士，细水长流爱好者，甜度即正义。",
+          writer: "简·奥斯汀", classicBook: "《傲慢与偏见》《劝导》",
+          novelRec: "《轻狂》《某某》《放学等我》" },
+        { name: "【禁忌·背德】越界美学诗人", codePre:"ci ji (刺激)", dimIdx:2, short:"禁忌型",
+          desc: "专嗑世俗拦不住的爱情，越禁忌越滚烫。",
+          writer: "莎士比亚", classicBook: "《罗密欧与朱丽叶》",
+          novelRec: "《灰塔笔记》《初三的六一儿童节》《送君千里》" },
+        { name: "【宿命·天选】星盘命定信徒", codePre:"suo si (锁死)", dimIdx:3, short:"宿命型",
+          desc: "灵魂伴侣是写好的代码，哨向ABO天降重度依赖。",
+          writer: "马尔克斯", classicBook: "《霍乱时期的爱情》",
+          novelRec: "《画怖》《死亡万花筒》《灵异片演员app》" },
+        { name: "【疯批·强制】偏执占有艺术家", codePre:"shang tou (上头)", dimIdx:4, short:"疯批型",
+          desc: "迷恋带着血腥味的玫瑰，囚禁偏执是你的嗑点。",
+          writer: "艾米莉·勃朗特", classicBook: "《呼啸山庄》",
+          novelRec: "《碳酸危机》《漂亮朋友》《落不下》（废文）" },
+        { name: "【宿敌·相杀】刀尖共舞者", codePre:"yuan jia (冤家)", dimIdx:5, short:"宿敌型",
+          desc: "爱在刀刃上舔蜜，宿敌之间每一刀都是情书。",
+          writer: "尤·奈斯博", classicBook: "《雪人》",
+          novelRec: "《杀破狼》《将进酒》《有匪》" }
+    ];
+
+    const OMNIVORE = {
+        baseName: "【万物·杂食杂学家】",
+        codePre: "KSWL (磕死我了)",
+        short: "杂食型",
+        desc: "什么都嗑，营养均衡，心脏是爱的无差别级飓风。",
+        writer: "毛姆", classicBook: "《月亮与六便士》《面纱》",
+        novelRec: "《天官赐福》《诡秘之主》《我在无限游戏里封神》",
+        high: { title: "全光谱吸收型",
+                text: "你对每一种CP风味都抱有初恋般的好奇。虐恋、纯爱、禁忌、宿敌……你的心脏是跨次元通道，来者不拒。别人还在纠结“甜的还是虐的”，你已经左手糖罐右手刀片混着吃，还觉得挺香。\n\n朋友安利冷门CP你永远第一个响应，同人产出横跨十八个圈子。你唯一的缺点可能是：列表太杂，以至于别人不知道你究竟在嗑哪对——但其实你全都要。建议你建个共享文档，方便朋友们给你投喂。你这叫“纯好色”，但好的是人类情感本身的万花筒。" }
+    };
+
+    const DEEP_ANALYSIS = {
+        0: {
+            high: "你是恨海里泡大的，别人看见玻璃渣转身就跑，你蹲那儿扒拉半天，非得找出点糖渣来。你觉得爱情不烧不痛不折磨就等于没爱过。\n\n碰到甜文你反而浑身难受，必须看他们误会、捅刀、火葬场烧成灰，再哭着抱在一起。就《浮生错》里宋临易等六十年那种，你觉得才叫真爱。你流下的眼泪不白流，每一滴都是给BE美学的贡品。建议随身带速效救心丸，并养成“看结局前先搜剧透”的保命习惯。（不是）",
+            mid: "你在恨海的浅水区扑腾，既怕淹死又馋那种窒息感。你会为“别经年山河依旧”哭湿枕头，但最后必须给颗甜枣，不然你睡不着。\n\n你就像吃重庆火锅，辣得吸溜吸溜但筷子停不下来。你兼容破镜重圆和追妻火葬场，只要最后镜子能圆、人还能回来。你是清醒的沉沦者，知道痛会上瘾，但给自己划了条线——虐完必须HE，玻璃渣里必须埋着糖。",
+            low: "你站在恨海景区的观景台上，举着望远镜看别人纠葛。你承认悲剧有美感，比如看《梁祝》会叹口气，但绝不会想亲身体验。\n\n你会为虐文流几滴眼泪，合上书立刻投向小甜饼的怀抱。朋友说你“没有心”，你翻个白眼说这叫“心理防线建设”。尊重所有BE，但你自己绝不跳坑。"
+        },
+        1: {
+            high: "你是纯爱战神，把“双向奔赴”四个字纹在了心口上。你坚信世界上一定有个人会踏月而来、乘风相迎，如果还没遇到，那一定是时辰未到。\n\n青梅竹马、先婚后爱、老夫老妻……只要没第三者、没为虐而虐，你就能晕倒在糖罐里。你像沈知娴等宋临易那样，一等等了六十年，但你不需等，因为你嗑的CP当场就发糖。你口头禅：“甜死我算了！！！” 建议常备胰岛素。",
+            mid: "你是三分糖奶茶型选手，主攻纯爱但偶尔也馋一口虐恋当开胃小菜。你喜欢先婚后爱的日久生情，也嗑得动欢喜冤家的打打闹闹。\n\n你相信温柔的力量，但也觉得小别扭能增加风味。你的CP可以吵架，但最后必须和好；可以误会，但别超过三集。原则：生活已经够苦了，虚拟世界给点甜头不过分吧，实在不行微糖也行。",
+            low: "你是清淡系守望者，不天天嗑糖，但心里留着个小火炉。你更喜欢那种“温吞的浪漫”——就像《人间草木》里写的“家人闲坐，灯火可亲”。\n\n你不会为甜到发齁的情节尖叫，但会被一个眼神、一句“今天回来吃饭吗”打动。你反感工业糖精，觉得最好的感情藏在日常褶皱里。你的建议：慢一点，爱会稳一点。"
+        },
+        2: {
+            high: "你是背德美学的传教士，专嗑世俗拦不住的爱情。君臣、师徒、骨科……身份越对立，情感越滚烫。你爱看他们在禁忌的缝隙里挣扎、克制、最终沉沦。\n\n你觉得罗密欧与朱丽叶如果没有世仇，就只是两个早恋青年。你享受“全世界反对，但我们偏要相爱”的孤勇。你的心脏很强，能承受任何道德审判，因为你觉得爱情本身就是越狱。（偶尔也看看阳光下的恋爱吧，别总在暗处点灯。）",
+            mid: "你爱上禁忌的缝隙里透出的光。你未必扛得住太浓烈的背德，但那种克制、隐忍、咫尺天涯的暧昧让你着迷。\n\n你喜欢师徒之间欲说还休的试探，君臣之间不敢相纳的深情。你享受理性和情感的拉扯，像《观鹤笔记》里隔着一道宫墙的凝望。你的嗑学关键词是“氛围感”，禁忌是锦上添花，不是全部。",
+            low: "你对禁忌题材抱有好奇，但更愿意保持距离。你会为“来路皆是禁忌”这种句子心动，但一旦剧情真的踩线，你会立刻撤退。\n\n你像站在禁区警戒线外，拿望远镜观察，偶尔拍张照片留念。你尊重每一种爱情形态，但自己有安全阈值。建议：禁忌虽美，但别忘了世界很大。"
+        },
+        3: {
+            high: "你是宿命论的狂信徒，相信灵魂伴侣是造物主写好的代码。哨向的精神同频、ABO的信息素碰撞、穿越千年的等待——这些设定让你颅内高潮。\n\n你嗑的CP如果只是“刚好遇见”你会觉得不够劲儿，非得是“跨越轮回只为找到你”、“信息素匹配度99.9%”才够味。你热衷于寻找各种“命定”的证据，一根头发丝的颜色都能被你解释成前世姻缘。你的书架全是什么重生、穿越、系统绑定。偶尔也看看现实向吧，毕竟地球上没有信息素。",
+            mid: "你相信有些相遇是统计学之外的奇迹。你喜欢天降的惊喜，但也认可日久生情。你觉得命运需要一点努力来证明，而不是纯靠巧合。\n\n你是赛博玄学家，一边嗑着“命中注定”一边默默计算概率。你会为哨向的精神链接心动，但同时也欣赏“即便不是命中注定，我也偏要勉强”的执着。",
+            low: "你愿意被缘分砸中，但不强求。你看重故事里的“恰好”，但不会执着于绝对绑定。你欣赏天降的梦幻，也尊重现实主义的深情。\n\n你的口头禅：“缘分到了就嗑一口，不到就等下一班车。” 你是一位随缘的宿命论者，把一切都交给时间和运气。"
+        },
+        4: {
+            high: "你是疯批美学的首席体验官，迷恋带着血腥味的玫瑰。囚禁、偏执、为你疯为你狂——你觉得这才是爱的终极形态。你理解那些阴暗的控制欲，因为极致的情感总要溢出边界。\n\n你心中住着一个希斯克利夫，在呼啸山庄的风里呐喊：“哪怕下地狱，我也要和你一起。” 你嗑的CP必须有一个疯到骨子里的角色，可以为了对方毁天灭地，也可以卑微到尘埃。你坚信：爱到极致就是病，病人不需要讲道理。（建议常备逃生通道，疯批虽好，可别代入现实。）",
+            mid: "你享受偏执的温度，但需要一支解药。你喜欢病娇深情，但也希望对方保留一丝温柔。你是火葬场VIP观众，爱看疯批低头，也爱看禁锢里长出真心。\n\n你的嗑学原则：可以锁喉，但不能窒息；可以囚禁，但要有阳光。你相信占有欲是爱的佐料，不是主菜。所以你会为“偏执入骨”尖叫，但也会为“他学会放手”感动。",
+            low: "你远观疯批盛宴，但双手合十求HE。你认可偏执的戏剧张力，但内心更倾向双向健康。你是被强制的氛围吸引，但希望最后能合理收束。\n\n你会在看到强制爱设定时捂住眼睛，然后从指缝里偷看。你承认这很刺激，但你需要合理的动机和救赎。你不喜欢纯粹为疯而疯的角色。"
+        },
+        5: {
+            high: "你爱在刀刃上舔蜜。宿敌之间每一次交锋都是前戏，每一刀都是情书。你相信最了解你的人是你的对手，而爱情不过是输赢之外的多余赠品。\n\n你心中的经典CP必备要素：血海深仇、巅峰对决、一边打架一边吻。你觉得“以厮杀为名，以深情为根”比任何甜言蜜语都动人。你的心脏非常强壮，能够承受他们互相捅刀，只要最后把那把刀拔出来插回自己胸口。（建议常看搏击类节目找灵感。）",
+            mid: "你爱上火花的瞬间，但不希望烧毁彼此。你喜欢宿敌之间高手过招的爽感，但还想要一个软和的结局。你是赛场上的旁观者，为碰撞尖叫也为暗涌鼓掌。\n\n你倾向于那种“场上对手，场下恋人”的双强设定。你享受他们对峙时的张力，但也需要他们在独处时的温情。你相信最强的敌人也是最懂彼此的人，但最后可以握手言和。",
+            low: "你欣赏高手过招，但怕真伤了和气。你爱看他俩较劲，但更希望他们最后能握手言和。你承认宿敌张力很带感，但内心深处愿意为爱情加一层滤镜。\n\n你是一位温和的宿敌爱好者，只喜欢点到为止的对抗。如果剧情真的发展到你死我活，你会立刻弃文。你需要看到他们互相尊重，而不是互相毁灭。"
+        }
+    };
+
+    // 预置所有细分人格（用于匹配）
+    function getAllSubPersonas() {
+        let list = [];
+        for(let base of PERSONA_BASES) {
+            for(let lvl of ['high','mid','low']) {
+                let levelName = { high:'重度·沉溺型', mid:'中度·沉浸型', low:'轻度·审美型' }[lvl];
+                let display = `${base.name} · ${levelName}`;
+                list.push({ baseIdx: base.dimIdx, baseName: base.name, short: base.short, level: lvl, displayName: display });
+            }
+        }
+        return list;
+    }
+
+    // 找到最相近但大类不同的另一个细分人格
+    function findClosestDifferent(dimScores, currentBaseIdx, currentLevel) {
+        let allPersonas = getAllSubPersonas();
+        let best = null;
+        let bestDist = Infinity;
+        // 模拟每个候选的典型维度分数（根据其大类和人设给一个典型向量）
+        for(let p of allPersonas) {
+            if(p.baseIdx === currentBaseIdx) continue; // 不要同大类
+            // 典型分：高=4.5，中=3.5，低=2.0
+            let typScore = p.level === 'high' ? 4.5 : (p.level === 'mid' ? 3.5 : 2.0);
+            let targetVec = [2.5,2.5,2.5,2.5,2.5,2.5];
+            targetVec[p.baseIdx] = typScore;
+            // 计算欧氏距离
+            let dist = 0;
+            for(let i=0;i<6;i++) dist += Math.pow(dimScores[i] - targetVec[i], 2);
+            dist = Math.sqrt(dist);
+            if(dist < bestDist) {
+                bestDist = dist;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    function getPersonaByDims(dimScores, totalScore) {
+        const { isPureOmni } = detectOmnivore(dimScores);
+        if (isPureOmni) {
+            let finalName = `${OMNIVORE.baseName} · ${OMNIVORE.high.title}`;
+            let code = `${OMNIVORE.codePre}-HIGH`;
+            let conclusion = OMNIVORE.high.text;
+            // 杂食型匹配：相近找另一个偏高维的其它类
+            let close = findClosestDifferent(dimScores, -1, 'high');
+            let sameName = close ? `${close.short} · ${close.level==='high'?'重度':(close.level==='mid'?'中度':'轻度')}型` : "另一位杂食高维伙伴";
+            let sameMsg = `你们俩的雷达图几乎重叠，只是你的触角更长一点。一起刷CP永远不会冷场，能互相安利出花来。`;
+            let oppIdx = 0;
+            for(let i=1;i<6;i++) if(dimScores[i] < dimScores[oppIdx]) oppIdx = i;
+            let compBase = PERSONA_BASES.find(b => b.dimIdx === oppIdx);
+            let compName = `${compBase.short}（和你完全互补的方向）`;
+            let compMsg = `你们嗑的东西几乎不沾边，但聊起CP来反而能互相打开新世界——你负责介绍虐恋美学，ta负责灌溉纯爱花园。`;
+            return { finalName, code, conclusion, dimScores, baseName: OMNIVORE.baseName, shortName: OMNIVORE.short,
+                     sameName, sameMsg, compName, compMsg,
+                     writer: OMNIVORE.writer, classicBook: OMNIVORE.classicBook, novelRec: OMNIVORE.novelRec };
+        }
+        let sorted = dimScores.map((v,i) => ({v,i})).sort((a,b)=>b.v - a.v);
+        let maxIdx = sorted[0].i;
+        let base = PERSONA_BASES.find(b => b.dimIdx === maxIdx);
+        let score = dimScores[maxIdx];
+        let level = "low";
+        if(score >= 4.2) level = "high";
+        else if(score >= 3.0) level = "mid";
+        let levelTitle = { high:"重度·沉溺型", mid:"中度·沉浸型", low:"轻度·审美型" }[level];
+        let finalName = `${base.name} · ${levelTitle}`;
+        let code = `${base.codePre} · ${level === 'high' ? '重度' : (level === 'mid' ? '中度' : '轻度')}`;
+        let deepText = DEEP_ANALYSIS[maxIdx]?.[level] || DEEP_ANALYSIS[maxIdx]?.mid || "你的嗑学风格独特，在不同风味中穿梭自如。";
+        
+        // 口味相近：找欧氏距离最近且大类不同的细分人格
+        let closest = findClosestDifferent(dimScores, maxIdx, level);
+        let sameName = closest ? `${closest.short} · ${closest.level==='high'?'重度':(closest.level==='mid'?'中度':'轻度')}型` : "另一位口味相似的朋友";
+        let sameMsg = `你们的雷达图高度重叠，只是你更偏${base.short}，ta更偏${closest?.short || '另一类'}。互相安利成功率极高，属于灵魂嗑友。`;
+        
+        // 口味互补：取得分最低的维度对应的人格大类（默认给重度版，更有反差）
+        let minIdx = 0;
+        for(let i=1;i<6;i++) if(dimScores[i] < dimScores[minIdx]) minIdx = i;
+        let compBase = PERSONA_BASES.find(b => b.dimIdx === minIdx);
+        let compName = `${compBase.short} · 重度·沉溺型（你的完全反向赛道）`;
+        let compMsg = `你们俩平时各嗑各的，一个往东一个往西，但凑在一起聊CP能从晚上聊到天亮——因为对方的世界对你来说全是新大陆。`;
+        
+        let note = "";
+        let secondDiff = sorted[0].v - (sorted[1]?.v || 0);
+        let secondScore = sorted[1]?.v || 0;
+        if (secondDiff <= 0.5 && sorted[0].v > 3.5 && secondScore > 3.5) {
+            let secondBase = PERSONA_BASES.find(b => b.dimIdx === sorted[1].i);
+            if (secondBase) {
+                note = `\n\n同时，你对「${secondBase.name}」也表现出极高的热情（差值仅 ${secondDiff.toFixed(1)} 分）。你不是单一赛道选手，拥有杂食潜质。你可能在不同的作品之间反复横跳，但无论跳到哪里，都能找到快乐。这是天赋，请珍惜。`;
+            } else {
+                note = "\n\n你的其他维度分数也不低，颇有杂食潜力。你像一位口味开放的食客，主菜之外也乐于品尝各种前菜和甜点。这份包容让你的嗑学生涯永远充满新鲜感。";
+            }
+        }
+        let conclusion = deepText + note;
+        return { finalName, code, conclusion, dimScores, baseName: base.name, shortName: base.short,
+                 sameName, sameMsg, compName, compMsg,
+                 writer: base.writer, classicBook: base.classicBook, novelRec: base.novelRec };
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById("questionsArea");
+        let html = '';
+        QUESTIONS.forEach((q, idx) => {
+            html += `<div class="question"><div class="q-title">${idx+1}. ${q.text}</div><div class="options-group" id="group-${idx}">`;
+            OPTIONS.forEach(opt => {
+                html += `<label class="opt-label"><input type="radio" name="q${idx}" value="${opt.value}"><div class="opt-btn">${opt.label}<small>${opt.tip}</small></div></label>`;
+            });
+            html += `</div></div>`;
+        });
+        html += `<div class="submit-wrapper"><button class="submit-btn" id="btnSubmit">✨ 生成我的CPTI结果 ✨</button></div>`;
+        container.innerHTML = html;
+    }
+
+    function collectScores() {
+        let scores = [];
+        for(let i=0;i<QUESTIONS.length;i++) {
+            let radios = document.querySelectorAll(`input[name="q${i}"]`);
+            let selected = null;
+            for(let r of radios) if(r.checked) { selected = parseInt(r.value); break; }
+            if(selected === null) { alert(`请先完成第 ${i+1} 题`); return null; }
+            scores.push(selected);
+        }
+        return scores;
+    }
+
+    let radarChart = null;
+    function showResult(persona, dims, totalScore) {
+        const resultDiv = document.getElementById("resultArea");
+        resultDiv.innerHTML = `
+            <div class="result-area">
+                <div class="perso-name">${persona.finalName}</div>
+                <div style="text-align:center"><span class="perso-code">${persona.code}</span></div>
+                <div class="level-badge">六维倾向雷达图</div>
+                <div class="radar-container"><canvas id="radarCanvas" width="400" height="400"></canvas></div>
+                <div class="conclusion">
+                    <p>你的CP人格底色</p>
+                    <p><strong>${persona.baseName}</strong> — ${persona.shortName === "杂食型" ? OMNIVORE.desc : PERSONA_BASES.find(b=>b.short===persona.shortName)?.desc || "你的独特偏好"}</p>
+                    <p>📖 深度嗑学分析：</p>
+                    <p style="white-space: pre-line;">${persona.conclusion}</p>
+                </div>
+                <div class="match-box">
+                    <div class="match-item">
+                        <div class="match-label">🍬 口味相近 · 嗑学家搭子</div>
+                        <div class="match-name">${persona.sameName}</div>
+                        <div class="match-desc">${persona.sameMsg}</div>
+                    </div>
+                    <div class="match-item">
+                        <div class="match-label">🔄 口味互补 · 聊得投机</div>
+                        <div class="match-name">${persona.compName}</div>
+                        <div class="match-desc">${persona.compMsg}</div>
+                    </div>
+                </div>
+                <div class="recommend-block">
+                    <div class="rec-item"><span class="rec-label">📚 你可能喜欢的作家</span><span class="rec-content">${persona.writer}</span></div>
+                    <div class="rec-item"><span class="rec-label">📖 经典书单</span><span class="rec-content">${persona.classicBook}</span></div>
+                    <div class="rec-item"><span class="rec-label">✨ 小说推荐</span><span class="rec-content">${persona.novelRec}</span></div>
+                </div>
+                <p style="margin-top:10px; font-size:0.7rem; color:#8b6946; text-align:center;">最高倾向维度分数 ${Math.max(...dims).toFixed(1)}/5，总分 ${totalScore}/320</p>
+                <button class="reset-btn" id="resetTestAgain">🔄 重新测试</button>
+            </div>
+        `;
+        const ctx = document.getElementById("radarCanvas").getContext("2d");
+        if(radarChart) radarChart.destroy();
+        radarChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ["虐恋·恨海", "纯爱·治愈", "禁忌·背德", "宿命·天选", "疯批·强制", "宿敌·相杀"],
+                datasets: [{
+                    label: '你的CP倾向强度',
+                    data: dims,
+                    backgroundColor: 'rgba(200, 140, 80, 0.2)',
+                    borderColor: '#b87c4a',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#c97e3a',
+                    pointBorderColor: '#fff',
+                    pointRadius: 3,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: { r: { min: 0, max: 5, ticks: { stepSize: 1, font: { size: 9 } } } },
+                plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } }
+            }
+        });
+        document.getElementById("resetTestAgain")?.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            renderQuestions();
+            document.getElementById("resultArea").innerHTML = "";
+            attachEvent();
+        });
+        resultDiv.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function attachEvent() {
+        const btn = document.getElementById("btnSubmit");
+        if(btn) btn.addEventListener("click", () => {
+            const scores = collectScores();
+            if(scores) {
+                const dims = computeDimensions(scores);
+                const total = scores.reduce((a,b)=>a+b,0);
+                const persona = getPersonaByDims(dims, total);
+                showResult(persona, dims, total);
+            }
+        });
+    }
+
+    renderQuestions();
+    attachEvent();
+</script>
+</body>
+</html>
